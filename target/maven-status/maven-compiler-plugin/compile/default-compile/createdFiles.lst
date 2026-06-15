@@ -1,0 +1,16 @@
+project/bd/logic/Striker.class
+project/bd/logic/Season.class
+project/bd/logic/Football_Federation.class
+project/bd/logic/member_team.class
+project/bd/bot/UserState.class
+project/bd/logic/Gol.class
+project/bd/logic/Stadium.class
+project/bd/logic/Province.class
+project/bd/logic/League.class
+project/bd/logic/SoccerPlayer.class
+project/bd/bot/UserBot.class
+project/bd/logic/Trainer.class
+project/bd/logic/Match.class
+project/bd/logic/Team.class
+project/bd/logic/Kind_of_Goal.class
+project/bd/bot/Callbacks.class
