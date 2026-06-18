@@ -349,17 +349,23 @@ public class SoccerBot extends TelegramLongPollingBot {
     private void sendWelcome(UserBot user) {
         String name = user.getUserName() == null || user.getUserName().isBlank()
                 ? ""
-                : ", @" + user.getUserName();
+                : " @" + user.getUserName();
         sendMessage(user.getUserId(),
-                "⚽ Bienvenido" + name + " al Soccer Bot.\n\n"
-                + "Puedes consultar reportes o administrar los datos que los alimentan.");
+                "⚽ *SOCCER BOT*\n"
+                + "━━━━━━━━━━━━━━━━━━━━━\n"
+                + "¡Bienvenido" + name + "!\n\n"
+                + "🏟️  Gestión completa de tu liga de fútbol\n"
+                + "📊  Reportes · Partidos · Estadísticas\n"
+                + "🛠️  Administra equipos, jugadores y más\n"
+                + "━━━━━━━━━━━━━━━━━━━━━\n"
+                + "Usa los botones para navegar.");
     }
 
     private void showMainMenu(UserBot user) {
         user.setState(UserState.MAIN_MENU);
         sendMessageWithKeyboard(
                 user.getUserId(),
-                "🏠 MENÚ PRINCIPAL\n\nSelecciona el área de trabajo:",
+                "🏠 MENÚ PRINCIPAL\n━━━━━━━━━━━━━━━━━━━━━\n¿Qué deseas hacer hoy?",
                 MenuKeyboard.buildMainMenu());
     }
 
@@ -398,8 +404,9 @@ public class SoccerBot extends TelegramLongPollingBot {
         user.setState(UserState.SELECTING_MANAGEMENT_ENTITY);
         sendMessageWithKeyboard(
                 user.getUserId(),
-                "🛠️ ADMINISTRACIÓN DE DATOS\n\n"
-                + "Selecciona qué tipo de información deseas administrar:",
+                "🛠️ ADMINISTRACIÓN DE DATOS\n"
+                + "━━━━━━━━━━━━━━━━━━━━━\n"
+                + "Selecciona qué tipo de dato deseas gestionar:",
                 MenuKeyboard.buildManagementEntityMenu());
     }
 
@@ -426,9 +433,10 @@ public class SoccerBot extends TelegramLongPollingBot {
             int total = dataService.findAll(entity).size();
             sendMessageWithKeyboard(
                     user.getUserId(),
-                    "🛠️ " + entity.plural().toUpperCase(Locale.ROOT) + "\n"
-                    + "Registros actuales: " + total + "\n\n"
-                    + "Selecciona la operación:",
+                    MenuKeyboard.entityIcon(entity) + " " + entity.plural().toUpperCase(Locale.ROOT) + "\n"
+                    + "━━━━━━━━━━━━━━━━━━━━━\n"
+                    + "📋 Registros: " + total + "\n\n"
+                    + "Elige una operación:",
                     MenuKeyboard.buildCrudMenu(entity));
         }
     }
@@ -725,23 +733,33 @@ public class SoccerBot extends TelegramLongPollingBot {
         String icon = result.success() ? "✅" : "❌";
         StringBuilder text = new StringBuilder(icon).append(' ').append(result.message());
         if (result.success() && result.record() != null) {
-            text.append("\n\n").append(dataService.details(user.getManagedEntity(), result.record()));
+            text.append("\n━━━━━━━━━━━━━━━━━━━━━\n")
+                .append(dataService.details(user.getManagedEntity(), result.record()));
         }
         sendLongMessage(user.getUserId(), text.toString(), MenuKeyboard.buildOperationResultMenu());
     }
 
     private String formProgress(UserBot user) {
         String operation = user.getCrudAction() == CrudAction.UPDATE ? "Modificar" : "Agregar";
-        String result = "📝 " + operation + " "
-                + user.getManagedEntity().singular().toLowerCase(Locale.ROOT);
+        String entity = user.getManagedEntity().singular().toLowerCase(Locale.ROOT);
         if (user.getCrudAction() == CrudAction.CREATE) {
             int completed = user.getFormValues().size();
             int total = DataFormFactory.createFields(
                     user.getManagedEntity(),
                     user.getFormValues()).size();
-            result += " · Datos completados: " + completed + "/" + total;
+            return "📝 " + operation + " " + entity
+                    + "\n┌ Progreso: " + completed + "/" + total
+                    + " " + progressBar(completed, total);
         }
-        return result;
+        return "✏️ " + operation + " " + entity;
+    }
+
+    /** Barra de progreso para el formulario CRUD (máx 5 bloques). */
+    private static String progressBar(int done, int total) {
+        if (total <= 0) return "";
+        int filled = (int) Math.round((double) done / total * 5);
+        filled = Math.max(0, Math.min(5, filled));
+        return "[" + "■".repeat(filled) + "□".repeat(5 - filled) + "]";
     }
 
     private void clearCurrentCrudOperation(UserBot user) {
@@ -811,7 +829,9 @@ public class SoccerBot extends TelegramLongPollingBot {
         } else {
             sendMessageWithKeyboard(
                     user.getUserId(),
-                    "🏆 Selecciona una liga:",
+                    "🏆 LIGAS DISPONIBLES\n"
+                    + "━━━━━━━━━━━━━━━━━━━━━\n"
+                    + "Selecciona la liga:",
                     MenuKeyboard.buildLeagueMenu(leagues));
         }
     }
@@ -825,7 +845,7 @@ public class SoccerBot extends TelegramLongPollingBot {
             user.setState(UserState.SELECTING_SEASON);
             String text = seasons.isEmpty()
                     ? "📭 La liga " + leagueName(league) + " no tiene temporadas cargadas."
-                    : "📅 Liga: " + leagueName(league) + "\nSelecciona una temporada:";
+                    : "📅 TEMPORADAS\n━━━━━━━━━━━━━━━━━━━━━\n🏆 " + leagueName(league) + "\nSelecciona la temporada:";
             sendMessageWithKeyboard(
                     user.getUserId(),
                     text,
@@ -843,10 +863,12 @@ public class SoccerBot extends TelegramLongPollingBot {
             user.setState(UserState.SELECTING_REPORT);
             sendMessageWithKeyboard(
                     user.getUserId(),
-                    "📊 REPORTES\n\n"
-                    + "Liga: " + leagueName(user.getLeagueSelected()) + "\n"
-                    + "Temporada: " + seasonName(user.getSeasonSelected()) + "\n\n"
-                    + "Selecciona el reporte:",
+                    "📊 REPORTES\n"
+                    + "━━━━━━━━━━━━━━━━━━━━━\n"
+                    + "🏆 " + leagueName(user.getLeagueSelected()) + "\n"
+                    + "📅 " + seasonName(user.getSeasonSelected()) + "\n"
+                    + "━━━━━━━━━━━━━━━━━━━━━\n"
+                    + "Elige el reporte:",
                     MenuKeyboard.buildReportMenu());
         }
     }
@@ -1010,14 +1032,21 @@ public class SoccerBot extends TelegramLongPollingBot {
     private void showPositionTable(UserBot user) {
         Season season = user.getSeasonSelected();
         List<Team> table = season == null ? List.of() : season.getPositionTable();
-        StringBuilder report = new StringBuilder("📊 TABLA DE POSICIONES\n\n");
+        StringBuilder report = new StringBuilder();
+        report.append("📊 TABLA DE POSICIONES\n")
+              .append("━━━━━━━━━━━━━━━━━━━━━\n")
+              .append("🏆 ").append(leagueName(user.getLeagueSelected())).append("\n")
+              .append("📅 ").append(seasonName(season)).append("\n")
+              .append("━━━━━━━━━━━━━━━━━━━━━\n");
         if (table.isEmpty()) {
             report.append("No hay partidos registrados para calcular puntos.");
         } else {
+            String[] medals = {"🥇", "🥈", "🥉"};
             for (int i = 0; i < table.size(); i++) {
                 Team team = table.get(i);
-                report.append(i + 1).append(". ").append(teamName(team))
-                        .append(" — ").append(season.getTeamPoints(team)).append(" pts\n");
+                String pos = i < medals.length ? medals[i] : (i + 1) + ".";
+                report.append(pos).append(" ").append(teamName(team))
+                        .append("  —  ").append(season.getTeamPoints(team)).append(" pts\n");
             }
         }
         sendReport(user, report.toString());
@@ -1035,7 +1064,9 @@ public class SoccerBot extends TelegramLongPollingBot {
 
         StringBuilder report = new StringBuilder();
         report.append("⚽ PARTIDOS ENTRE EQUIPOS\n")
-                .append(teamName(first)).append(" vs ").append(teamName(second)).append("\n\n");
+                .append("━━━━━━━━━━━━━━━━━━━━━\n")
+                .append(teamName(first)).append(" vs ").append(teamName(second)).append("\n")
+                .append("━━━━━━━━━━━━━━━━━━━━━\n");
         if (matches.isEmpty()) {
             report.append("No existen enfrentamientos registrados.");
         } else {
@@ -1060,15 +1091,16 @@ public class SoccerBot extends TelegramLongPollingBot {
 
         StringBuilder report = new StringBuilder();
         report.append("📅 PARTIDOS POR FECHA\n")
-                .append("Fecha: ").append(date).append('\n')
-                .append("Estadio: ").append(stadium == null ? "Todos" : stadiumName(stadium))
-                .append("\n\n");
+                .append("━━━━━━━━━━━━━━━━━━━━━\n")
+                .append("📆 ").append(date).append('\n')
+                .append("🏟️ ").append(stadium == null ? "Todos los estadios" : stadiumName(stadium))
+                .append("\n━━━━━━━━━━━━━━━━━━━━━\n");
         if (matches.isEmpty()) {
             report.append("No hay partidos con esos criterios.");
         } else {
             for (Match match : matches) {
-                report.append("• ").append(matchSummary(match))
-                        .append("\n  Audiencia: ").append(match.getNumber_of_audience())
+                report.append("⚽ ").append(matchSummary(match))
+                        .append("\n   👥 Audiencia: ").append(match.getNumber_of_audience())
                         .append("\n\n");
             }
         }
@@ -1078,18 +1110,22 @@ public class SoccerBot extends TelegramLongPollingBot {
     private void showBestTrainers(UserBot user) {
         League league = user.getLeagueSelected();
         List<Trainer> trainers = league == null ? List.of() : league.BestTrainers();
-        StringBuilder report = new StringBuilder("🏆 ENTRENADORES DESTACADOS\n\n");
+        StringBuilder report = new StringBuilder();
+        report.append("🏆 ENTRENADORES DESTACADOS\n")
+              .append("━━━━━━━━━━━━━━━━━━━━━\n");
         if (trainers.isEmpty()) {
             report.append("No hay entrenadores registrados.");
         } else {
+            String[] medals = {"🥇", "🥈", "🥉"};
             for (int i = 0; i < trainers.size(); i++) {
                 Trainer trainer = trainers.get(i);
-                report.append(i + 1).append(". ").append(memberName(trainer.getName()))
-                        .append("\n   Número: ").append(trainer.getNumber())
-                        .append("\n   Experiencia: ").append(trainer.getYearsOfExperience()).append(" años")
-                        .append("\n   Equipo: ").append(teamName(trainer.getTeam()))
-                        .append("\n   Campeonatos: ").append(trainer.getLeagues_Won())
-                        .append("\n\n");
+                String pos = i < medals.length ? medals[i] : (i + 1) + ".";
+                report.append(pos).append(" ").append(memberName(trainer.getName())).append('\n')
+                        .append("   🔢 Número: ").append(trainer.getNumber()).append('\n')
+                        .append("   📅 Experiencia: ").append(trainer.getYearsOfExperience()).append(" años\n")
+                        .append("   ⚽ Equipo: ").append(teamName(trainer.getTeam())).append('\n')
+                        .append("   🏆 Campeonatos: ").append(trainer.getLeagues_Won()).append('\n')
+                        .append('\n');
             }
         }
         sendReport(user, report.toString());
@@ -1101,20 +1137,32 @@ public class SoccerBot extends TelegramLongPollingBot {
                 ? List.of()
                 : season.getStadiumsByAudience();
         StringBuilder report = new StringBuilder();
-        report.append("🏟️ ESTADIOS CON MAYOR AUDIENCIA\n\n");
+        report.append("🏟️ ESTADIOS POR AUDIENCIA\n")
+              .append("━━━━━━━━━━━━━━━━━━━━━\n");
         if (stadiums.isEmpty()) {
             report.append("No hay información de audiencia.");
         } else {
+            String[] medals = {"🥇", "🥈", "🥉"};
             for (int i = 0; i < stadiums.size(); i++) {
                 Map.Entry<Stadium, Double> entry = stadiums.get(i);
-                report.append(i + 1).append(". ").append(stadiumName(entry.getKey()))
-                        .append(" — ")
-                        .append(String.format(Locale.ROOT, "%.2f%%", entry.getValue()))
-                        .append("\n   Capacidad: ").append(entry.getKey().getCapacity())
-                        .append("\n\n");
+                double pct = entry.getValue();
+                String bar = audienceBar(pct);
+                String pos = i < medals.length ? medals[i] : (i + 1) + ".";
+                report.append(pos).append(" ").append(stadiumName(entry.getKey())).append('\n')
+                        .append("   ").append(bar)
+                        .append(String.format(Locale.ROOT, " %.1f%%", pct)).append('\n')
+                        .append("   🪑 Capacidad: ").append(entry.getKey().getCapacity())
+                        .append('\n').append('\n');
             }
         }
         sendReport(user, report.toString());
+    }
+
+    /** Genera una barra de progreso ASCII para el porcentaje de ocupación. */
+    private static String audienceBar(double pct) {
+        int filled = (int) Math.round(pct / 10.0);
+        filled = Math.max(0, Math.min(10, filled));
+        return "▓".repeat(filled) + "░".repeat(10 - filled);
     }
 
     private void showTeamStatus(UserBot user, Team team) {
@@ -1122,20 +1170,24 @@ public class SoccerBot extends TelegramLongPollingBot {
         if (season == null) {
             showReportMenu(user);
         } else {
+            int wins   = season.getWins(team);
+            int draws  = season.getDraws(team);
+            int losses = season.getLosses(team);
+            int total  = wins + draws + losses;
             String report = "📈 ESTADO DEL EQUIPO\n"
-                    + "Equipo: " + teamName(team) + "\n\n"
-                    + "GANADOS\n"
-                    + "• Total: " + season.getWins(team) + "\n"
-                    + "• Como local: " + season.getWinsAsLocal(team) + "\n"
-                    + "• Como visitante: " + season.getWinsAsVisitor(team) + "\n\n"
-                    + "EMPATADOS\n"
-                    + "• Total: " + season.getDraws(team) + "\n"
-                    + "• Como local: " + season.getDrawsAsLocal(team) + "\n"
-                    + "• Como visitante: " + season.getDrawsAsVisitor(team) + "\n\n"
-                    + "PERDIDOS\n"
-                    + "• Total: " + season.getLosses(team) + "\n"
-                    + "• Como local: " + season.getLossesAsLocal(team) + "\n"
-                    + "• Como visitante: " + season.getLossesAsVisitor(team);
+                    + "━━━━━━━━━━━━━━━━━━━━━\n"
+                    + "⚽ " + teamName(team) + "\n"
+                    + "📋 Partidos jugados: " + total + "\n"
+                    + "━━━━━━━━━━━━━━━━━━━━━\n"
+                    + "✅ GANADOS\n"
+                    + "   Total: " + wins + "  |  Local: " + season.getWinsAsLocal(team)
+                    + "  |  Visitante: " + season.getWinsAsVisitor(team) + "\n\n"
+                    + "➖ EMPATADOS\n"
+                    + "   Total: " + draws + "  |  Local: " + season.getDrawsAsLocal(team)
+                    + "  |  Visitante: " + season.getDrawsAsVisitor(team) + "\n\n"
+                    + "❌ PERDIDOS\n"
+                    + "   Total: " + losses + "  |  Local: " + season.getLossesAsLocal(team)
+                    + "  |  Visitante: " + season.getLossesAsVisitor(team);
             sendReport(user, report);
         }
     }
@@ -1144,20 +1196,37 @@ public class SoccerBot extends TelegramLongPollingBot {
         League league = user.getLeagueSelected();
         refreshPlayerPoints(league);
         List<SoccerPlayer> players = league == null ? List.of() : league.DreamTeamLeague();
-        StringBuilder report = new StringBuilder("⭐ EQUIPO TODO ESTRELLAS\n\n");
+        StringBuilder report = new StringBuilder();
+        report.append("⭐ EQUIPO TODO ESTRELLAS\n")
+              .append("━━━━━━━━━━━━━━━━━━━━━\n")
+              .append("🏆 ").append(leagueName(league)).append('\n')
+              .append("━━━━━━━━━━━━━━━━━━━━━\n");
         if (players.isEmpty()) {
             report.append("No hay suficientes jugadores o estadísticas.");
         } else {
             for (SoccerPlayer player : players) {
-                report.append("⭐ ").append(player.getPosition())
-                        .append("\n   Jugador: ").append(memberName(player.getName()))
-                        .append("\n   Equipo: ").append(teamName(player.getTeam()))
-                        .append("\n   Estadísticas: ").append(player.getStats())
-                        .append("\n   Puntuación: ").append(player.getPoints())
-                        .append("\n\n");
+                report.append('\n')
+                        .append(positionIcon(player.getPosition()))
+                        .append(" ").append(player.getPosition().toUpperCase(Locale.ROOT)).append('\n')
+                        .append("   👤 ").append(memberName(player.getName())).append('\n')
+                        .append("   ⚽ ").append(teamName(player.getTeam())).append('\n')
+                        .append("   📊 ").append(player.getStats()).append('\n')
+                        .append("   ⭐ Puntuación: ").append(player.getPoints()).append('\n');
             }
         }
         sendReport(user, report.toString());
+    }
+
+    /** Icono por posición para el Dream Team. */
+    private static String positionIcon(String position) {
+        if (position == null) return "🏅";
+        return switch (position) {
+            case "Delantero"     -> "⚡";
+            case "Mediocampista" -> "🔄";
+            case "Defensa"       -> "🛡️";
+            case "Portero"       -> "🥅";
+            default              -> "🏅";
+        };
     }
 
     private void appendGoalsForTeam(StringBuilder report, Match match, Team team) {

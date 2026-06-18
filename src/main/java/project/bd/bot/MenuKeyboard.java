@@ -21,8 +21,8 @@ public final class MenuKeyboard {
 
     public static InlineKeyboardMarkup buildMainMenu() {
         return markup(List.of(
-                List.of(button("📊 Consultar reportes", Callbacks.MAIN_REPORTS)),
-                List.of(button("🛠️ Administrar datos", Callbacks.MAIN_MANAGEMENT))
+                List.of(button("📊 Ver reportes de la liga", Callbacks.MAIN_REPORTS)),
+                List.of(button("🛠️ Administrar datos",       Callbacks.MAIN_MANAGEMENT))
         ));
     }
 
@@ -46,13 +46,14 @@ public final class MenuKeyboard {
     public static InlineKeyboardMarkup buildCrudMenu(ManagedEntity entity) {
         return markup(List.of(
                 List.of(
-                        button("➕ Agregar", Callbacks.CRUD_ACTION_PREFIX + CrudAction.CREATE.name()),
-                        button("🔎 Buscar", Callbacks.CRUD_ACTION_PREFIX + CrudAction.SEARCH.name())),
+                        button("➕ Agregar",  Callbacks.CRUD_ACTION_PREFIX + CrudAction.CREATE.name()),
+                        button("🔎 Buscar",   Callbacks.CRUD_ACTION_PREFIX + CrudAction.SEARCH.name())),
                 List.of(
                         button("✏️ Modificar", Callbacks.CRUD_ACTION_PREFIX + CrudAction.UPDATE.name()),
                         button("🗑️ Eliminar", Callbacks.CRUD_ACTION_PREFIX + CrudAction.DELETE.name())),
-                List.of(button("⬅️ Tipos de datos", Callbacks.BACK_MANAGEMENT)),
-                List.of(button("🏠 Menú principal", Callbacks.BACK_MAIN))
+                List.of(
+                        button("⬅️ Categorías", Callbacks.BACK_MANAGEMENT),
+                        button("🏠 Inicio",      Callbacks.BACK_MAIN))
         ));
     }
 
@@ -121,9 +122,9 @@ public final class MenuKeyboard {
 
     public static InlineKeyboardMarkup buildOperationResultMenu() {
         return markup(List.of(
-                List.of(button("↩️ Volver a operaciones", Callbacks.BACK_ENTITY_ACTIONS)),
-                List.of(button("🛠️ Otros datos", Callbacks.BACK_MANAGEMENT)),
-                List.of(button("🏠 Menú principal", Callbacks.BACK_MAIN))
+                List.of(button("↩️ Seguir operando", Callbacks.BACK_ENTITY_ACTIONS),
+                        button("📋 Otras categorías", Callbacks.BACK_MANAGEMENT)),
+                List.of(button("🏠 Menú principal",   Callbacks.BACK_MAIN))
         ));
     }
 
@@ -138,9 +139,10 @@ public final class MenuKeyboard {
         for (int i = 0; i < leagues.size(); i++) {
             League league = leagues.get(i);
             String label = valueOrDefault(league.getName(), "Liga " + (i + 1));
-            rows.add(List.of(button("🏆 " + label, Callbacks.SELECT_LEAGUE_PREFIX + i)));
+            String year = league.getYear() > 0 ? "  " + league.getYear() : "";
+            rows.add(List.of(button("🏆 " + label + year, Callbacks.SELECT_LEAGUE_PREFIX + i)));
         }
-        rows.add(List.of(button("⬅️ Menú principal", Callbacks.BACK_MAIN)));
+        rows.add(List.of(button("🏠 Menú principal", Callbacks.BACK_MAIN)));
         return markup(rows);
     }
 
@@ -150,26 +152,27 @@ public final class MenuKeyboard {
             Season season = seasons.get(i);
             String id = valueOrDefault(season.getId_Season(), "Temporada " + (i + 1));
             String dates = season.getStartDate() != null && season.getEndDate() != null
-                    ? " · " + season.getStartDate() + " a " + season.getEndDate()
+                    ? "  " + season.getStartDate() + " → " + season.getEndDate()
                     : "";
-            rows.add(List.of(button("📅 " + id + dates, Callbacks.SELECT_SEASON_PREFIX + i)));
+            String finished = season.isFinished() ? " ✔" : "";
+            rows.add(List.of(button("📅 " + id + dates + finished, Callbacks.SELECT_SEASON_PREFIX + i)));
         }
-        rows.add(List.of(button("⬅️ Cambiar liga", Callbacks.BACK_LEAGUES)));
-        rows.add(List.of(button("🏠 Menú principal", Callbacks.BACK_MAIN)));
+        rows.add(List.of(button("⬅️ Cambiar liga", Callbacks.BACK_LEAGUES),
+                         button("🏠 Inicio",        Callbacks.BACK_MAIN)));
         return markup(rows);
     }
 
     public static InlineKeyboardMarkup buildReportMenu() {
         return markup(List.of(
-                List.of(button("📊 Tabla de posiciones", Callbacks.SHOW_POSITION_TABLE)),
-                List.of(button("⚽ Partidos por equipos", Callbacks.SHOW_MATCHES_BY_TEAM)),
-                List.of(button("📅 Partidos por fecha", Callbacks.SHOW_MATCHES_BY_DATE)),
-                List.of(button("🏆 Entrenadores destacados", Callbacks.SHOW_BEST_TRAINERS)),
-                List.of(button("🏟️ Estadios por audiencia", Callbacks.SHOW_STADIUMS_AUDIENCE)),
-                List.of(button("📈 Estado de un equipo", Callbacks.SHOW_TEAM_STATUS)),
+                List.of(button("📊 Tabla de posiciones",   Callbacks.SHOW_POSITION_TABLE),
+                        button("📈 Estado de un equipo",   Callbacks.SHOW_TEAM_STATUS)),
+                List.of(button("⚽ Partidos por equipos",  Callbacks.SHOW_MATCHES_BY_TEAM),
+                        button("📅 Partidos por fecha",    Callbacks.SHOW_MATCHES_BY_DATE)),
+                List.of(button("🏆 Entrenadores dest.",    Callbacks.SHOW_BEST_TRAINERS),
+                        button("🏟️ Estadios audiencia",   Callbacks.SHOW_STADIUMS_AUDIENCE)),
                 List.of(button("⭐ Equipo Todo Estrellas", Callbacks.SHOW_DREAM_TEAM)),
-                List.of(button("⬅️ Cambiar temporada", Callbacks.BACK_SEASONS)),
-                List.of(button("🏠 Menú principal", Callbacks.BACK_MAIN))
+                List.of(button("⬅️ Cambiar temporada",    Callbacks.BACK_SEASONS),
+                        button("🏠 Inicio",               Callbacks.BACK_MAIN))
         ));
     }
 
@@ -234,7 +237,7 @@ public final class MenuKeyboard {
         return result;
     }
 
-    private static String entityIcon(ManagedEntity entity) {
+    public static String entityIcon(ManagedEntity entity) {
         return switch (entity) {
             case FEDERATION -> "🏛️";
             case PROVINCE -> "🗺️";
