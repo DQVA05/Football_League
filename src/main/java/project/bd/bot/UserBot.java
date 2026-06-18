@@ -1,26 +1,56 @@
 package project.bd.bot;
 
-import java.util.HashMap;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
+import project.bd.logic.League;
+import project.bd.logic.Season;
+import project.bd.logic.Team;
+
+/** Sesión conversacional independiente de un usuario de Telegram. */
 public class UserBot {
-    private long userId;
-    private UserState state;
-    private String user_name;
-    private int numberOfTasks;
 
-    public UserBot(long userId, String user_name) {
+    private final long userId;
+    private String userName;
+    private UserState state;
+
+    private League leagueSelected;
+    private Season seasonSelected;
+    private Team team1Selected;
+    private Team team2Selected;
+    private LocalDate dateSelected;
+
+    private ManagedEntity managedEntity;
+    private CrudAction crudAction;
+    private Object selectedRecord;
+    private FormField pendingField;
+    private final Map<String, Object> formValues;
+    private final List<Object> selectionOptions;
+    private final List<String> selectionLabels;
+    private int selectionPage;
+
+    public UserBot(long userId, String userName) {
         this.userId = userId;
-        this.user_name = user_name;
-        this.state = UserState.IDLE;
-        this.numberOfTasks = 0;
+        this.userName = userName;
+        this.state = UserState.MAIN_MENU;
+        this.formValues = new LinkedHashMap<>();
+        this.selectionOptions = new ArrayList<>();
+        this.selectionLabels = new ArrayList<>();
     }
 
     public long getUserId() {
         return userId;
     }
 
-    public void setUserId(long userId) {
-        this.userId = userId;
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
 
     public UserState getState() {
@@ -31,70 +61,145 @@ public class UserBot {
         this.state = state;
     }
 
-    public String getUser_name() {
-        return user_name;
+    public League getLeagueSelected() {
+        return leagueSelected;
     }
 
-    public void setUser_name(String user_name) {
-        this.user_name = user_name;
+    public void setLeagueSelected(League leagueSelected) {
+        this.leagueSelected = leagueSelected;
     }
 
-    public int getNumberOfTasks() {
-        return numberOfTasks;
+    public Season getSeasonSelected() {
+        return seasonSelected;
     }
 
-    public void incrementNumberOfTasks() {
-        int number = getNumberOfTasks() + 1;
-        setNumberOfTasks(number);
+    public void setSeasonSelected(Season seasonSelected) {
+        this.seasonSelected = seasonSelected;
     }
 
-    public void setNumberOfTasks(int numberOfTasks) {
-        this.numberOfTasks = numberOfTasks;
+    public Team getTeam1Selected() {
+        return team1Selected;
     }
 
-    // all operations to do using the class Todotask is going to be here.
-    /*
-     * // this code is dead but you cant use it bc it is not implemented and this
-     * not project logic
-     * public TodoTask searchTask(String name) {
-     * TodoTask task = todoTask.get(name);
-     * return task;
-     * }
-     * 
-     * public TodoTask CreateTask(String taskName) {
-     * 
-     * TodoTask task = searchTask(taskName);
-     * 
-     * if (task == null) {
-     * 
-     * task = new TodoTask(taskName, null);
-     * 
-     * todoTask.put(taskName, task);
-     * 
-     * setTaskAtmoment(task);
-     * 
-     * incrementNumberOfTasks();
-     * }
-     * 
-     * 
-     * return task;
-     * }
-     */
-    /*
-     * public TodoTask getTaskAtmoment() {
-     * return taskAtmoment;
-     * }
-     * 
-     * public void setTaskAtmoment(TodoTask taskAtmoment) {
-     * this.taskAtmoment = taskAtmoment;
-     * }
-     * 
-     * public HashMap<String, TodoTask> getTodoTask() {
-     * return todoTask;
-     * }
-     * 
-     * public void setTodoTask(HashMap<String, TodoTask> todoTask) {
-     * this.todoTask = todoTask;
-     * }
-     */
+    public void setTeam1Selected(Team team1Selected) {
+        this.team1Selected = team1Selected;
+    }
+
+    public Team getTeam2Selected() {
+        return team2Selected;
+    }
+
+    public void setTeam2Selected(Team team2Selected) {
+        this.team2Selected = team2Selected;
+    }
+
+    public LocalDate getDateSelected() {
+        return dateSelected;
+    }
+
+    public void setDateSelected(LocalDate dateSelected) {
+        this.dateSelected = dateSelected;
+    }
+
+    public ManagedEntity getManagedEntity() {
+        return managedEntity;
+    }
+
+    public void setManagedEntity(ManagedEntity managedEntity) {
+        this.managedEntity = managedEntity;
+    }
+
+    public CrudAction getCrudAction() {
+        return crudAction;
+    }
+
+    public void setCrudAction(CrudAction crudAction) {
+        this.crudAction = crudAction;
+    }
+
+    public Object getSelectedRecord() {
+        return selectedRecord;
+    }
+
+    public void setSelectedRecord(Object selectedRecord) {
+        this.selectedRecord = selectedRecord;
+    }
+
+    public FormField getPendingField() {
+        return pendingField;
+    }
+
+    public void setPendingField(FormField pendingField) {
+        this.pendingField = pendingField;
+    }
+
+    public Map<String, Object> getFormValues() {
+        return formValues;
+    }
+
+    public List<Object> getSelectionOptions() {
+        return selectionOptions;
+    }
+
+    public List<String> getSelectionLabels() {
+        return selectionLabels;
+    }
+
+    public int getSelectionPage() {
+        return selectionPage;
+    }
+
+    public void setSelectionPage(int selectionPage) {
+        this.selectionPage = selectionPage;
+    }
+
+    public void setSelectionData(List<Object> options, List<String> labels) {
+        selectionOptions.clear();
+        selectionOptions.addAll(options);
+        selectionLabels.clear();
+        selectionLabels.addAll(labels);
+        selectionPage = 0;
+    }
+
+    public void clearReportContext() {
+        team1Selected = null;
+        team2Selected = null;
+        dateSelected = null;
+    }
+
+    public void clearSeasonContext() {
+        seasonSelected = null;
+        clearReportContext();
+    }
+
+    public void resetReportNavigation() {
+        leagueSelected = null;
+        clearSeasonContext();
+    }
+
+    public void resetManagementContext() {
+        managedEntity = null;
+        crudAction = null;
+        selectedRecord = null;
+        pendingField = null;
+        formValues.clear();
+        selectionOptions.clear();
+        selectionLabels.clear();
+        selectionPage = 0;
+    }
+
+    public void beginForm() {
+        selectedRecord = null;
+        pendingField = null;
+        formValues.clear();
+        selectionOptions.clear();
+        selectionLabels.clear();
+        selectionPage = 0;
+    }
+
+    public void resetAll() {
+        resetReportNavigation();
+        resetManagementContext();
+        state = UserState.MAIN_MENU;
+    }
 }
