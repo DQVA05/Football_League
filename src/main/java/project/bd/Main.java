@@ -5,10 +5,11 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 
 import project.bd.bot.SoccerBot;
-import project.bd.demo.DemoFederationFactory;
-import project.bd.logic.Football_Federation;
+import project.bd.database.DatabaseConfig;
+import project.bd.service.LeagueDataService;
+import project.bd.service.PostgresLeagueDataService;
 
-/** Punto de entrada: solamente construye y registra SoccerBot. */
+/** Punto de entrada: configura PostgreSQL, construye y registra SoccerBot. */
 public final class Main {
 
     private Main() {
@@ -18,15 +19,15 @@ public final class Main {
         String username = requireEnvironmentVariable("TELEGRAM_BOT_USERNAME");
         String token = requireEnvironmentVariable("TELEGRAM_BOT_TOKEN");
 
-        // Para probar el bot inmediatamente se cargan datos de demostración.
-        // Sustituye esta línea por tu servicio JDBC cuando conectes PostgreSQL.
-        Football_Federation federation = DemoFederationFactory.create();
+        DatabaseConfig databaseConfig = DatabaseConfig.fromEnvironment();
+        LeagueDataService dataService = new PostgresLeagueDataService(databaseConfig);
 
-        SoccerBot soccerBot = new SoccerBot(username, token, federation);
+        SoccerBot soccerBot = new SoccerBot(username, token, dataService);
         TelegramBotsApi botsApi = new TelegramBotsApi(DefaultBotSession.class);
         botsApi.registerBot(soccerBot);
 
         System.out.println("SoccerBot iniciado correctamente como @" + username);
+        System.out.println("Conexión PostgreSQL activa: " + databaseConfig.url());
     }
 
     private static String requireEnvironmentVariable(String name) {
