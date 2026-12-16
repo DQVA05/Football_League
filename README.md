@@ -22,6 +22,7 @@ Create, search, update and delete records for:
 - Guided forms with field validation and paginated selection lists
 - Confirmation before deleting
 - Every valid operation runs inside a database transaction
+- A PostgreSQL trigger (`trg_match_date_in_season`) rejects any match whose date falls outside its season, as the assignment requires
 
 ### Reports
 
@@ -51,7 +52,7 @@ src/main/java/project/bd
 ├── repo/              # LeagueDatabaseRepository: loads and saves entities with JDBC
 ├── database/          # DatabaseConfig, ConnectionFactory, DatabaseInitializer
 └── demo/              # Demo data factory
-src/main/resources/schema.sql   # Tables, created automatically on startup
+src/main/resources/schema.sql   # Tables and trigger, created automatically on startup
 ```
 
 ## Getting started
