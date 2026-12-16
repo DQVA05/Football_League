@@ -59,7 +59,7 @@ Comandos disponibles:
 
 `SoccerBot` depende de la interfaz `LeagueDataService`.
 
-La implementación actual es `InMemoryLeagueDataService`, que trabaja con los `HashMap` del modelo. Para conectar PostgreSQL se podrá crear una implementación JDBC de `LeagueDataService` y pasarla al segundo constructor de `SoccerBot`, sin reconstruir la navegación ni los formularios.
+`InMemoryLeagueDataService` contiene la lógica y las validaciones sobre los `HashMap` del modelo. `PostgresLeagueDataService` la envuelve y guarda cada operación válida en PostgreSQL dentro de una transacción, sin cambiar la navegación ni los formularios del bot.
 
 ## Integridad de reportes
 

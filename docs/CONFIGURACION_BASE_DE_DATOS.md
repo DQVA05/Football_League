@@ -16,7 +16,7 @@ Las operaciones válidas del bot se guardan dentro de una transacción. Al reini
 
 1. Conéctate al servidor PostgreSQL usando la base `postgres` y un usuario administrador.
 2. Abre un editor SQL.
-3. Abre `create_database.sql`.
+3. Abre `create_database.sql` (en la raíz del repositorio).
 4. Cambia `CAMBIA_ESTA_CLAVE` por una contraseña real.
 5. Ejecuta primero `CREATE USER` y después `CREATE DATABASE`.
 6. Crea en DBeaver una conexión nueva:

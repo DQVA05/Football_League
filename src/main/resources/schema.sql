@@ -99,3 +99,27 @@ CREATE INDEX IF NOT EXISTS idx_player_team ON player(team_id);
 CREATE INDEX IF NOT EXISTS idx_matches_season ON matches(season_id);
 CREATE INDEX IF NOT EXISTS idx_matches_date ON matches(match_date);
 CREATE INDEX IF NOT EXISTS idx_goal_match ON goal(match_id);
+
+-- Trigger exigido por el enunciado: la fecha de un partido debe estar dentro
+-- del rango de fechas de la temporada a la que pertenece.
+CREATE OR REPLACE FUNCTION check_match_date_in_season() RETURNS TRIGGER AS $$
+DECLARE
+    season_start DATE;
+    season_end   DATE;
+BEGIN
+    SELECT start_date, end_date INTO season_start, season_end
+    FROM season WHERE id = NEW.season_id;
+
+    IF NEW.match_date < season_start OR NEW.match_date > season_end THEN
+        RAISE EXCEPTION 'La fecha del partido % (%) está fuera de la temporada % (% a %)',
+            NEW.id, NEW.match_date, NEW.season_id, season_start, season_end;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_match_date_in_season ON matches;
+
+CREATE TRIGGER trg_match_date_in_season
+    BEFORE INSERT OR UPDATE OF match_date, season_id ON matches
+    FOR EACH ROW EXECUTE FUNCTION check_match_date_in_season();
